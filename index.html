@@ -35,8 +35,8 @@ td:first-child{border-right:3px solid #96afba}
 tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:#c3dce7}
 .r{text-align:right}.c{text-align:center}
 #legend{flex:1;overflow:auto}
-#legend .esri-legend{background:transparent;font-size:12px}
-.rich{background:#fff;padding:8px;overflow:auto}
+#legend,#legend.esri-widget,#legend .esri-widget,#legend .esri-legend,#legend .esri-legend__service,#legend .esri-legend__layer,#legend .esri-legend__layer-table,#legend .esri-legend__message{background:transparent!important;font-size:12px}
+.rich{background:var(--panel);padding:8px;overflow:auto}
 .rich p{margin:0 0 6px;font-size:12px}.rich img{width:100%;height:auto;display:block;margin-bottom:6px}
 .rich .lulogo svg{width:100%;height:auto;display:block;margin-top:4px}
 .rich .fallback{font-weight:700;color:#e2231a;font-size:14px;margin:8px 0}
@@ -175,14 +175,14 @@ require(["esri/Map","esri/Basemap","esri/layers/VectorTileLayer","esri/views/Map
     popupTemplate:{title:"{estate_chi}",content:[{type:"fields",fieldInfos:[{fieldName:"estate_chi",label:"屋邨名稱"},{fieldName:"estate_eng",label:"estate_eng"},
       {fieldName:"Yesterday_Count",label:"昨天單日次數"},{fieldName:"Yesterday_Count_7Days",label:"以昨天起算近7天累計"},
       {fieldName:"Yesterday_Average_7Days",label:"昨天起算7天平均值"},{fieldName:"Percentage_Change_Daily",label:"相對每天百分比變化 (%)"}]}]}});
-  const lampSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21"><circle cx="10.5" cy="10" r="10" fill="#fff" fill-opacity=".85"/><path fill="#f2b705" d="M12 16v2.24l-1.076.76h-.848l-1.055-1L10 17H9l.021-1H12zM11 1h-1v3h1V1zM2 9v1h3V9H2zm14 0v1h3V9h-3zM4.793 3.086l-.707.707 2.121 2.121.707-.707-2.121-2.121zm5.19 2.305c-2.064.228-3.739 1.903-3.957 3.958a4.449 4.449 0 0 0 1.162 3.516c.58.634.965 1.302 1.103 2.135H10v-2l-2-3h1l1.5 2.25L12 10h1l-2 3v2h1.709c.138-.833.523-1.501 1.103-2.135A4.443 4.443 0 0 0 15 9.836c0-2.64-2.3-4.746-5.016-4.445zm4.103-.184l.707.707 2.121-2.121-.707-.707-2.121 2.121z"/></svg>';
+  const lampPng="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAAC3klEQVR42u2czW3jMBCFX4LcF0wJaoEtpIVNCTKwDdglxCVI19xWLbiEZQsqIWxhDxkiA0GK/iySUt4ABqJENpWPM8PHIemHX+9/QFtuj0RAgARIgARII0ACJEACpM23p4yfrQDwIj/fALQEOG4GwG8ApQA08nsvAGsAjVwzhBW0EsA/AB8AKgBWwQv3WPnbh9xbdu5JYg8JiglGvMuKt9kVIDwAJ17pxEv9UUNYA5sCrRUwkPcVA53xIq8AUwPdvQcGaEMA+jyqkVynvSl4bSmfNcVjQwdsCvPeAI3KaUuguRkdswRmLe35nACGBB9CyU4A1nZCza9sO6SGYgJQJ7LotrLtuwAMI+PUB29UnvIbDE62A3RKR57WhPhagH/lYcegNQmEcKHy73cwGwCvqUZh33PtleBte7zkbWJuXGItgIvyrqu8CiXQTSdafEoZc1FgnMorQ1aNeOy9Qvm1B2yAaVWu9up/SOaBp5lhFSN0x3Kx2+tU7rTxTGFuh+6umOAAPIP1QBoB7rgeeN5YxlyPDLASLbb1KHw6agjbg7SRDOA1gow5dAg3MlspVOkealLfzgjTSuVSp97vjz6I+AFQ7cqCQ5tisYkyhgAJkEJ6gZC2HTEd6oR+5tpLd1BxsUfh2OvCMYR0TSFNIY2xCvbe20iWA2/4rAdayXldIT0nB3aF9GWj1b4shbRbKaSLgWIthTR1IAEi1ha3PXxmdjkwbDzaQki/SR6sY+ZCCmkK6bRC+ilBRbqK0MahK9Juw4TvEXkXWAohneV5D+pAAkSBr7MiZ/TXEcMZkYIAhwutRp1U0nBLtY33TIDfzyTMhGsCZA6kZQ0wy5ClBx4YoN/o3h/pgQaZ1PsYwgxhhjBHYRpDmB5IDwT3B8YOYV2BMbmGcM5f/XTG1xKooQfi7ud+mQOxfLGppQeid+9gjfGvBAiHdQgQ/SfaL3vRgLnmQA9QB1JI0wiQAAnwB9h/ldu70G09BQkAAAAASUVORK5CYII=";
   const lampGraphics=DATA.lamps.map((l,i)=>{const y=l.daily[l.daily.length-1];return new Graphic({geometry:new Point({longitude:l.lon,latitude:l.lat}),
     attributes:{FID:i+1,Name:l.name,Installation_Location:l.estate,Device_Serial_Number:l.serial,Count_:y.v,
       Count_Source:y.src==="measured"?"量度":"調整／估算",Cum_Count:l.cum,Status:l.status,Last_Updated:Date.parse(l.cumDate+"T23:59:00+08:00")}});});
   const lamps=new FeatureLayer({source:lampGraphics,objectIdField:"FID",title:"滅蚊燈",geometryType:"point",spatialReference:{wkid:4326},
     fields:[{name:"FID",type:"oid"},{name:"Name",type:"string"},{name:"Installation_Location",type:"string"},{name:"Device_Serial_Number",type:"string"},
       {name:"Count_",type:"integer"},{name:"Count_Source",type:"string"},{name:"Cum_Count",type:"integer"},{name:"Status",type:"string"},{name:"Last_Updated",type:"date"}],
-    renderer:{type:"simple",symbol:{type:"picture-marker",url:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(lampSvg),width:15,height:15},
+    renderer:{type:"simple",symbol:{type:"picture-marker",url:lampPng,width:15,height:15},
       visualVariables:[{type:"size",valueExpression:"$view.scale",stops:[{value:282,size:40},{value:2257,size:32},{value:18056,size:16},{value:144448,size:8}]}]},
     popupTemplate:{title:"Records: {Name}",content:[{type:"fields",fieldInfos:[{fieldName:"Installation_Location",label:"Installation_Location"},
       {fieldName:"Device_Serial_Number",label:"Device_Serial_Number"},{fieldName:"Name",label:"Name"},{fieldName:"Count_",label:"Count（"+Y+"）"},
