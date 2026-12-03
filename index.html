@@ -38,6 +38,7 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:#c3dce7}
 #legend .esri-legend{background:transparent;font-size:12px}
 .rich{background:#fff;padding:8px;overflow:auto}
 .rich p{margin:0 0 6px;font-size:12px}.rich img{width:100%;height:auto;display:block;margin-bottom:6px}
+.rich .lulogo svg{width:100%;height:auto;display:block;margin-top:4px}
 .rich .fallback{font-weight:700;color:#e2231a;font-size:14px;margin:8px 0}
 .note{position:absolute;left:8px;bottom:4px;font-size:10px;color:var(--text3)}
 .loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:12px}
@@ -72,7 +73,7 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:#c3dce7}
   <div class="col c3">
     <div class="panel"><div id="legend"><div style="padding:8px;font-size:12px">No legend</div></div></div>
     <div class="panel rich" id="rich"><p><strong>合作機構：</strong></p><div id="logos"><div class="fallback">香港房屋協會<br>Hong Kong Housing Society</div></div>
-      <img id="lulogo" alt="嶺南大學 Lingnan University" referrerpolicy="no-referrer"></div>
+      <div class="lulogo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 170" role="img" aria-label="嶺南大學 Lingnan University"><g transform="translate(-520.12812,-404.7539)"><path fill="#c2c2c2" d="m 528.29972,486.14172 c 0,-40.46853 32.77741,-73.24587 73.24593,-73.24587 40.49855,0 73.24587,32.77734 73.24587,73.24587 0,40.46852 -32.74732,73.30598 -73.24587,73.30598 -40.46852,0 -73.24593,-32.83746 -73.24593,-73.30598"/><path fill="#d70023" d="m 625.34007,551.12572 c 2.9142,-4.50656 5.52801,-10.15474 5.52801,-16.01316 0,-22.50256 -28.24087,-15.11188 -28.7216,-27.57993 -0.15013,-3.60516 1.26184,-6.21898 2.88417,-8.11173 l 64.47326,0 c -4.71681,23.94468 -21.69136,43.50295 -44.16384,51.70482 m -91.72258,-51.70482 58.79499,0 c -2.88417,3.75548 -6.36924,9.43368 -6.51949,15.32219 -0.11998,6.24901 6.6997,9.76409 6.91001,19.378 0.27073,8.98298 -6.03876,17.30502 -21.24072,14.39082 -19.40809,-9.34348 -33.7388,-27.36956 -37.94479,-49.09101 m -0.30088,-24.93603 136.42726,0 c 0.23996,1.1717 0.30088,2.37342 0.45101,3.54512 -1.20173,-0.15014 -2.73398,-0.27012 -4.83704,-0.15014 -7.66103,0.48055 -11.47657,7.6611 -11.47657,7.6611 0,0 -4.32629,-4.80695 -9.58387,-4.32623 -5.25753,0.4504 -7.66104,4.53654 -10.51518,9.13318 -3.84556,-3.87559 -9.13324,-6.72973 -12.94871,-6.72973 -3.81548,0 -9.82421,6.72973 -9.82421,6.72973 0,0 -4.53659,-5.52801 -9.79418,-5.52801 -5.25765,0 -9.6139,5.73832 -9.6139,5.73832 0,0 -4.5366,-6.72973 -9.52376,-6.94004 -5.28762,-0.21043 -7.90143,2.13309 -11.29629,6.21898 -2.58379,-2.40351 -4.92718,-7.21046 -10.72555,-7.63107 -6.21904,-0.54084 -6.00867,1.41209 -8.86282,5.01726 -2.764,-2.79403 -5.76834,-6.94004 -9.31351,-7.93146 -2.25319,-0.57099 -6.36917,-0.39071 -9.07306,-0.21043 0.11998,-1.56222 0.30087,-3.06438 0.51069,-4.59664 m 68.22873,-57.53322 c 29.9232,0 55.40007,19.0175 65.07402,45.60595 -5.1672,-0.87131 -14.12016,-3.27475 -26.16759,-10.03451 -18.98747,-10.66543 -17.69555,-10.99591 -25.38667,-17.24497 -7.66109,-6.21898 -17.72569,-7.6611 -25.83743,0 -8.59233,8.17184 -12.43789,10.9959 -25.35664,17.72563 -11.50659,5.94862 -21.81153,8.5924 -27.45964,9.73407 9.6139,-26.70862 35.15076,-45.78617 65.13414,-45.78617 m 0,-12.19769 c -44.94495,0 -81.41772,36.41266 -81.41772,81.3877 0,44.97503 36.47277,81.4478 81.41772,81.4478 44.91491,0 81.41771,-36.47277 81.41771,-81.4478 0,-44.97504 -36.5028,-81.3877 -81.41771,-81.3877"/></g><text x="186" y="80" font-family="'Noto Serif TC','PMingLiU','MingLiU','Songti TC',serif" font-size="60" font-weight="700" fill="#8a1c2b" textLength="250" lengthAdjust="spacingAndGlyphs">嶺南大學</text><text x="188" y="138" font-family="'Times New Roman',Georgia,serif" font-size="34" font-weight="700" fill="#8a1c2b" textLength="395" lengthAdjust="spacingAndGlyphs">LINGNAN UNIVERSITY</text></svg></div></div>
   </div>
 </div>
 <script>
@@ -140,11 +141,6 @@ new Chart(document.getElementById("chCum"),{type:"bar",
     scales:{x:{grid:{display:false},ticks:{autoSkip:false,maxRotation:0,font:{size:10},callback:function(v){const t=this.getLabelForValue(v);return t.length>11?t.slice(0,10)+"…":t;}}},
             y:{min:0,ticks:{callback:v=>compact(v)}}}}});
 
-/* ---- Lingnan University logo: try each source in turn (a local copy uploaded beside index.html first), then fall back to text ---- */
-{const srcs=["lingnan-logo.png","https://www.ln.edu.hk/f/page/102509/LU_StdSignature_FullColour-01.jpg","https://www.ln.edu.hk/assets/shared/img/logo.png","https://www.ln.edu.hk/f/page/102509/307408/Lingnan_Emblem.jpg"];
- const img=document.getElementById("lulogo");let k=0;
- img.onerror=()=>{k++;if(k<srcs.length){img.src=srcs[k];}else{img.replaceWith(Object.assign(document.createElement("div"),{className:"fallback",style:"color:#7a1f2b",textContent:"嶺南大學 Lingnan University"}));}};
- img.src=srcs[0];}
 /* ---- partner logo: reuse the HKHS logo embedded in the original dashboard (fallback text stays if unavailable) ---- */
 fetch(DASH_ITEM).then(r=>r.json()).then(d=>{const w=(d.desktopView.widgets||[]).find(x=>x.type==="richTextWidget");
   const m=w&&w.text.match(/src="(data:image\/[a-z]+;base64,[^"]+)"/); if(m){const img=new Image();img.alt="Hong Kong Housing Society";img.src=m[1];
