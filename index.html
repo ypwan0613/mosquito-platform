@@ -166,7 +166,7 @@ require(["esri/Map","esri/Basemap","esri/layers/VectorTileLayer","esri/views/Map
   const sites=new FeatureLayer({source:estGraphics,objectIdField:"OBJECTID",title:"房協屋村",opacity:0.75,geometryType:"polygon",spatialReference:{wkid:4326},
     fields:[{name:"OBJECTID",type:"oid"},{name:"estate_chi",type:"string"},{name:"estate_eng",type:"string"},{name:"Percentage_Change_Daily",type:"double"},
       {name:"Yesterday_Count",type:"integer"},{name:"Yesterday_Count_7Days",type:"integer"},{name:"Yesterday_Average_7Days",type:"double"}],
-    renderer:{type:"class-breaks",field:"Percentage_Change_Daily",classBreakInfos:[
+    renderer:{type:"class-breaks",field:"Percentage_Change_Daily",legendOptions:{title:"相對每日百分比變化 (%)"},classBreakInfos:[
       {minValue:-600,maxValue:0,label:"< 0",symbol:fill([0,255,170,1])},
       {minValue:0.000001,maxValue:50,label:"> 0 - 50",symbol:fill([255,200,0,1])},
       {minValue:50.000001,maxValue:1e9,label:"> 50",symbol:fill([255,0,0,1])}]},
