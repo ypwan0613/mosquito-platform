@@ -72,7 +72,7 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:#c3dce7}
   <div class="col c3">
     <div class="panel"><div id="legend"><div style="padding:8px;font-size:12px">No legend</div></div></div>
     <div class="panel rich" id="rich"><p><strong>合作機構：</strong></p><div id="logos"><div class="fallback">香港房屋協會<br>Hong Kong Housing Society</div></div>
-      <img src="https://www.ln.edu.hk/f/page/102509/LU_StdSignature_FullColour-01.jpg" alt="嶺南大學 Lingnan University" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'fallback',style:'color:#7a1f2b',textContent:'嶺南大學 Lingnan University'}))"></div>
+      <img id="lulogo" alt="嶺南大學 Lingnan University" referrerpolicy="no-referrer"></div>
   </div>
 </div>
 <script>
@@ -140,6 +140,11 @@ new Chart(document.getElementById("chCum"),{type:"bar",
     scales:{x:{grid:{display:false},ticks:{autoSkip:false,maxRotation:0,font:{size:10},callback:function(v){const t=this.getLabelForValue(v);return t.length>11?t.slice(0,10)+"…":t;}}},
             y:{min:0,ticks:{callback:v=>compact(v)}}}}});
 
+/* ---- Lingnan University logo: try each source in turn (a local copy uploaded beside index.html first), then fall back to text ---- */
+{const srcs=["lingnan-logo.png","https://www.ln.edu.hk/f/page/102509/LU_StdSignature_FullColour-01.jpg","https://www.ln.edu.hk/assets/shared/img/logo.png","https://www.ln.edu.hk/f/page/102509/307408/Lingnan_Emblem.jpg"];
+ const img=document.getElementById("lulogo");let k=0;
+ img.onerror=()=>{k++;if(k<srcs.length){img.src=srcs[k];}else{img.replaceWith(Object.assign(document.createElement("div"),{className:"fallback",style:"color:#7a1f2b",textContent:"嶺南大學 Lingnan University"}));}};
+ img.src=srcs[0];}
 /* ---- partner logo: reuse the HKHS logo embedded in the original dashboard (fallback text stays if unavailable) ---- */
 fetch(DASH_ITEM).then(r=>r.json()).then(d=>{const w=(d.desktopView.widgets||[]).find(x=>x.type==="richTextWidget");
   const m=w&&w.text.match(/src="(data:image\/[a-z]+;base64,[^"]+)"/); if(m){const img=new Image();img.alt="Hong Kong Housing Society";img.src=m[1];
@@ -154,7 +159,7 @@ require(["esri/Map","esri/Basemap","esri/layers/VectorTileLayer","esri/views/Map
   const basemap=new Basemap({baseLayers:[new VTL({portalItem:{id:"291da5eab3a0412593b66d384379f89f"}})],
     referenceLayers:[new VTL({portalItem:{id:"1768e8369a214dfab4e2167d5c5f2454"}})],title:"Light Gray Canvas"});
   const outline=w=>({type:"simple-line",color:[153,153,153,0.25],width:w});
-  const mri=new FeatureLayer({url:MRI_URL,title:"蚊患風險指數 (MRI)",outFields:["*"],
+  const mri=new FeatureLayer({url:MRI_URL,title:"蚊患風險指數 (MRI)",outFields:["*"],blendMode:"color",opacity:1,
     renderer:{type:"unique-value",field:"MRI",uniqueValueInfos:[8,7,6,5,4,3,2,1].map(v=>({value:v,label:String(v),
       symbol:{type:"simple-fill",color:RISK[v-1],outline:outline(0.472)}}))},
     popupTemplate:{title:"read_time_mri_index: {name}",content:[{type:"fields",fieldInfos:[
