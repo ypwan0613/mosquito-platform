@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>房協屋村蚊蟲監測平台</title>
+<link rel="stylesheet" href="https://js.arcgis.com/4.30/esri/themes/light/main.css">
+<style>
+/* Replica of ArcGIS Dashboard "HKHS_ML" (房協屋村蚊蟲監測平台) – theme colours copied from the original dashboard theme */
+:root{--bg:#b3e3ff;--panel:#dbf4ff;--panel2:#cfe8f3;--brand:#00619b;--text:#000;--text3:#3c3c3c;--border:#96afba;--gap:6px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Avenir Next","Microsoft JhengHei","PingFang TC","Noto Sans TC",Arial,sans-serif;overflow:hidden}
+header{height:30px;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--panel)}
+header svg{width:22px;height:22px}
+header h1{font-size:17px;font-weight:400;margin:0;white-space:nowrap}
+header .asof{margin-left:auto;font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash{position:absolute;top:30px;left:0;right:0;bottom:0;display:grid;grid-template-columns:15.1fr 72.4fr 12.5fr;gap:var(--gap);padding:var(--gap)}
+.col{display:grid;gap:var(--gap);min-height:0}
+.c1{grid-template-rows:40fr 30fr 30fr}.c2{grid-template-rows:47.9fr 22fr 30fr}.c3{grid-template-rows:71.2fr 28.8fr}
+.panel{background:var(--panel);min-height:0;min-width:0;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.ptitle{font-size:12px;font-weight:600;padding:6px 8px 0;flex:none}
+.chartbox{position:relative;flex:1;min-height:0;padding:4px 6px 6px}
+.ind{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:6px}
+.ind .top{font-size:clamp(10px,1vw,14px);flex:0 0 33%;display:flex;align-items:flex-end;padding-bottom:6px}
+.ind .mid{flex:0 0 67%;display:flex;align-items:center;justify-content:center;gap:6%;width:100%}
+.ind .val{font-weight:700;color:#14cc70;font-size:clamp(22px,4.2vw,68px);line-height:1}
+.ind svg{height:min(70%,90px);width:auto}
+#map{flex:1;min-height:0}
+.tbl{overflow:auto;height:100%}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12px}
+th{background:var(--brand);color:#dbf4ff;font-weight:400;padding:7px 4px;border:1px solid #9fc0d3;border-bottom:3px solid var(--brand);position:sticky;top:0}
+td{padding:6px 6px;border:1px solid #9fc0d3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td:first-child{border-right:3px solid #96afba}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:#c3dce7}
+.r{text-align:right}.c{text-align:center}
+#legend{flex:1;overflow:auto}
+#legend .esri-legend{background:transparent;font-size:12px}
+.rich{background:#fff;padding:8px;overflow:auto}
+.rich p{margin:0 0 6px;font-size:12px}.rich img{width:100%;height:auto;display:block;margin-bottom:6px}
+.rich .fallback{font-weight:700;color:#e2231a;font-size:14px;margin:8px 0}
+.note{position:absolute;left:8px;bottom:4px;font-size:10px;color:var(--text3)}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:12px}
+.est{color:#a15c00}
+@media (max-width:900px){html,body{overflow:auto}.dash{position:static;display:flex;flex-direction:column}.col{display:flex;flex-direction:column}.panel{min-height:260px}.c2 .panel:first-child{min-height:420px}header .asof{display:none}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://js.arcgis.com/4.30/"></script>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 21 21"><path id="mosq" d="M14.952 10.076A3.114 3.114 0 0 1 14 9.949l1.503 2.381a19.001 19.001 0 0 0 2.736 1.158l-.354.51c-.012 0-3.087-1-3.087-1l-1.798-3h-1l2 2.873v2.39s.996 3.352 1 3.357l-.426.38L13 15.225l.347-2.26-2.145-2.967c.05.405.798 2.477.798 3 0 2-1.024 2.88-1.5 3-.477-.12-1.5-1-1.5-3a23.713 23.713 0 0 1 .806-3L8 12.965v2.32c-.145.386-2 3.7-2 3.7l-.403-.367c0-.005 1.403-3.313 1.403-3.313l.34-2.433L9 9.998c-.237.024-1 0-1 0l-1.908 3s-3.061.992-3.071 1l-.196-.672s2.36-.96 2.739-1.171L7 9.949c-.573.032-.727.1-1.353.1C3.47 10.019 2.09 9.897 2 8.919a.572.572 0 0 1 .074-.285c.26-.521 1.023-.615 1.926-.625a23.813 23.813 0 0 1 5.092.299l.442.092L7 6.998V5.169L5.91 3.408l.405-.387 1.442 1.67L8 6.825l2.025 1.184s-.334-.798-.33-.822a1.45 1.45 0 0 1-.397-.78v-.056c0-.68.674-.86.94-.989l.137-3.364h.22l.242 3.364c.26.142.755.278.755.991l.001.054a1.712 1.712 0 0 1-.29.783c.004.023-.336.824-.336.824l2.263-1.212-.33-2.197 1.769-1.607.426.41-1.43 1.713L14 6.998l-2.524 1.4.434.11a23.14 23.14 0 0 1 5.09-.5c.902.01 1.67.104 1.935.626a.62.62 0 0 1 .065.28c-.087.984-1.87 1.128-4.048 1.162z"/></svg>
+  <h1>房協屋村蚊蟲監測平台</h1>
+  <span class="asof" id="asof"></span>
+</header>
+<div class="dash">
+  <div class="col c1">
+    <div class="panel"><div class="ptitle">房協屋邨過往七天蚊患統計</div><div class="chartbox"><canvas id="ch7"></canvas></div></div>
+    <div class="panel"><div class="ind"><div class="top">總累積次數</div><div class="mid"><span class="val" id="indCum">–</span>
+      <svg viewBox="0 0 21 21" fill="#d186a1"><use href="#mosq"/></svg></div></div></div>
+    <div class="panel"><div class="ind"><div class="top">滅蚊燈數量</div><div class="mid">
+      <svg viewBox="0 0 21 21" fill="#ffe14d"><path d="M12 16v2.24l-1.076.76h-.848l-1.055-1L10 17H9l.021-1H12zM11 1h-1v3h1V1zM2 9v1h3V9H2zm14 0v1h3V9h-3zM4.793 3.086l-.707.707 2.121 2.121.707-.707-2.121-2.121zm5.19 2.305c-2.064.228-3.739 1.903-3.957 3.958a4.449 4.449 0 0 0 1.162 3.516c.58.634.965 1.302 1.103 2.135H10v-2l-2-3h1l1.5 2.25L12 10h1l-2 3v2h1.709c.138-.833.523-1.501 1.103-2.135A4.443 4.443 0 0 0 15 9.836c0-2.64-2.3-4.746-5.016-4.445zm4.103-.184l.707.707 2.121-2.121-.707-.707-2.121 2.121z"/></svg>
+      <span class="val" id="indLamps">–</span></div></div></div>
+  </div>
+  <div class="col c2">
+    <div class="panel"><div id="map"><div class="loading">地圖載入中…</div></div></div>
+    <div class="panel"><div class="tbl"><table id="tbl"><thead><tr>
+      <th style="width:16%">屋邨名稱</th><th>昨天單日次數</th><th>昨天起算7天平均值</th><th>相對每天百分比變化</th><th>今日MRI</th><th>明日MRI預測</th><th>後日MRI預測</th><th>大後日MRI預測</th>
+    </tr></thead><tbody></tbody></table></div></div>
+    <div class="panel"><div class="ptitle">滅蚊燈累積次數</div><div class="chartbox"><canvas id="chCum"></canvas></div></div>
+  </div>
+  <div class="col c3">
+    <div class="panel"><div id="legend"><div style="padding:8px;font-size:12px">No legend</div></div></div>
+    <div class="panel rich" id="rich"><p><strong>合作機構：</strong></p><div id="logos"><div class="fallback">香港房屋協會<br>Hong Kong Housing Society</div></div>
+      <img src="https://www.ln.edu.hk/f/page/102509/LU_StdSignature_FullColour-01.jpg" alt="嶺南大學 Lingnan University" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'fallback',style:'color:#7a1f2b',textContent:'嶺南大學 Lingnan University'}))"></div>
+  </div>
+</div>
+<script>
+{
+const DATA={"asOf": "2026-12-03", "measuredTo": "2026-11-30", "lamps": [{"code": "KLL1", "estate": "觀龍樓", "name": "平台花園柱式蚊機", "serial": "862635063039390", "lat": 22.281, "lon": 114.1271, "cum": 16292, "cumDate": "2026-12-04", "firstDate": "2026-04-26", "status": "正常", "daily": [{"d": "2026-11-27", "v": 0, "src": "measured"}, {"d": "2026-11-28", "v": 6, "src": "est"}, {"d": "2026-11-29", "v": 4, "src": "est"}, {"d": "2026-11-30", "v": 1, "src": "est"}, {"d": "2026-12-01", "v": 6, "src": "est"}, {"d": "2026-12-02", "v": 10, "src": "est"}, {"d": "2026-12-03", "v": 15, "src": "est"}]}, {"code": "KLL2", "estate": "觀龍樓", "name": "平台花園坐地蚊機", "serial": "862635063033153", "lat": 22.28097, "lon": 114.127, "cum": 14678, "cumDate": "2026-12-04", "firstDate": "2026-01-05", "status": "正常", "daily": [{"d": "2026-11-27", "v": 21, "src": "est"}, {"d": "2026-11-28", "v": 7, "src": "est"}, {"d": "2026-11-29", "v": 4, "src": "est"}, {"d": "2026-11-30", "v": 7, "src": "est"}, {"d": "2026-12-01", "v": 22, "src": "est"}, {"d": "2026-12-02", "v": 32, "src": "est"}, {"d": "2026-12-03", "v": 35, "src": "est"}]}, {"code": "KLL3", "estate": "觀龍樓", "name": "觀龍樓E座對出坐地蚊機", "serial": "863405085283718", "lat": 22.28053, "lon": 114.1278, "cum": 244, "cumDate": "2026-12-04", "firstDate": "2026-11-23", "status": "正常", "daily": [{"d": "2026-11-27", "v": 29, "src": "measured"}, {"d": "2026-11-28", "v": 35, "src": "est"}, {"d": "2026-11-29", "v": 9, "src": "est"}, {"d": "2026-11-30", "v": 5, "src": "est"}, {"d": "2026-12-01", "v": 16, "src": "est"}, {"d": "2026-12-02", "v": 20, "src": "est"}, {"d": "2026-12-03", "v": 22, "src": "est"}]}, {"code": "HV1", "estate": "健康村", "name": "銀杏樓", "serial": "862635063033161", "lat": 22.29019, "lon": 114.2065, "cum": 24994, "cumDate": "2026-12-04", "firstDate": "2026-02-06", "status": "正常", "daily": [{"d": "2026-11-27", "v": 0, "src": "measured"}, {"d": "2026-11-28", "v": 12, "src": "est"}, {"d": "2026-11-29", "v": 1, "src": "est"}, {"d": "2026-11-30", "v": 7, "src": "est"}, {"d": "2026-12-01", "v": 12, "src": "est"}, {"d": "2026-12-02", "v": 17, "src": "est"}, {"d": "2026-12-03", "v": 19, "src": "est"}]}, {"code": "HV2", "estate": "健康村", "name": "健康邨後山山坡", "serial": "862635063035786", "lat": 22.29005, "lon": 114.2061, "cum": 12167, "cumDate": "2026-12-04", "firstDate": "2025-12-21", "status": "正常", "daily": [{"d": "2026-11-27", "v": 7, "src": "est"}, {"d": "2026-11-28", "v": 6, "src": "est"}, {"d": "2026-11-29", "v": 4, "src": "est"}, {"d": "2026-11-30", "v": 3, "src": "est"}, {"d": "2026-12-01", "v": 6, "src": "est"}, {"d": "2026-12-02", "v": 7, "src": "est"}, {"d": "2026-12-03", "v": 23, "src": "est"}]}, {"code": "LTT1", "estate": "勵德邨", "name": "邨榮樓7樓平台", "serial": "862635063013239", "lat": 22.27754, "lon": 114.1947, "cum": 19681, "cumDate": "2026-12-04", "firstDate": "2026-01-10", "status": "正常", "daily": [{"d": "2026-11-27", "v": 17, "src": "est"}, {"d": "2026-11-28", "v": 14, "src": "est"}, {"d": "2026-11-29", "v": 7, "src": "est"}, {"d": "2026-11-30", "v": 13, "src": "est"}, {"d": "2026-12-01", "v": 13, "src": "est"}, {"d": "2026-12-02", "v": 15, "src": "est"}, {"d": "2026-12-03", "v": 17, "src": "est"}]}, {"code": "LTT2", "estate": "勵德邨", "name": "德全樓地面入口", "serial": "862635063033674", "lat": 22.27879, "lon": 114.1939, "cum": 18515, "cumDate": "2026-12-04", "firstDate": "2026-01-09", "status": "正常", "daily": [{"d": "2026-11-27", "v": 7, "src": "est"}, {"d": "2026-11-28", "v": 23, "src": "est"}, {"d": "2026-11-29", "v": 11, "src": "est"}, {"d": "2026-11-30", "v": 19, "src": "est"}, {"d": "2026-12-01", "v": 23, "src": "est"}, {"d": "2026-12-02", "v": 24, "src": "est"}, {"d": "2026-12-03", "v": 26, "src": "est"}]}]};
+const ESTATES=[{"estate_chi": "觀龍樓", "estate_eng": "Kwun Lung Lau", "gml_id": "11126", "rings": [[[114.128911, 22.279949], [114.128906, 22.279905], [114.128894, 22.279873], [114.128872, 22.279845], [114.128866, 22.279834], [114.128878, 22.279821], [114.128832, 22.279841], [114.128797, 22.279845], [114.128757, 22.279839], [114.128723, 22.279821], [114.128664, 22.279776], [114.128519, 22.279948], [114.128239, 22.279716], [114.12821, 22.27972], [114.127853, 22.279837], [114.127647, 22.279691], [114.127552, 22.279623], [114.127326, 22.279689], [114.126976, 22.279909], [114.126953, 22.279984], [114.126916, 22.280002], [114.126856, 22.280171], [114.126821, 22.28025], [114.126768, 22.28036], [114.126729, 22.280449], [114.126874, 22.280755], [114.12687, 22.280765], [114.127178, 22.280818], [114.127723, 22.280893], [114.127797, 22.280903], [114.127871, 22.280905], [114.127944, 22.2809], [114.128017, 22.280888], [114.128087, 22.280865], [114.128235, 22.280808], [114.128303, 22.280801], [114.128374, 22.280812], [114.128402, 22.280817], [114.12845, 22.280819], [114.128406, 22.280719], [114.128699, 22.280544], [114.128911, 22.279954], [114.128911, 22.279949]]]}, {"estate_chi": "健康村", "estate_eng": "Healthy Village", "gml_id": "15418L", "rings": [[[114.20568, 22.289688], [114.205599, 22.290507], [114.206699, 22.290223], [114.206382, 22.289471], [114.20568, 22.289688]], [[114.205857, 22.291251], [114.20587, 22.291405], [114.206558, 22.291344], [114.206837, 22.291243], [114.206674, 22.290858], [114.206393, 22.290922], [114.206053, 22.290981], [114.205834, 22.291009], [114.205848, 22.291169], [114.205857, 22.291251]], [[114.20589, 22.29175], [114.205901, 22.291919], [114.205964, 22.29191], [114.206748, 22.291843], [114.206584, 22.291457], [114.205927, 22.291515], [114.205872, 22.291556], [114.20589, 22.29175]]]}, {"estate_chi": "勵德邨", "estate_eng": "Lai Tak Tsuen", "gml_id": "14801L", "rings": [[[114.193733, 22.278755], [114.193669, 22.27886], [114.193638, 22.278963], [114.193628, 22.279054], [114.193636, 22.279158], [114.193668, 22.279312], [114.193688, 22.279419], [114.193694, 22.279511], [114.193705, 22.27956], [114.193735, 22.279593], [114.193793, 22.279625], [114.193873, 22.279653], [114.193945, 22.279694], [114.193996, 22.27974], [114.194007, 22.279754], [114.194096, 22.279752], [114.194081, 22.279719], [114.194124, 22.279724], [114.194399, 22.279715], [114.194454, 22.279702], [114.194562, 22.279649], [114.194667, 22.279603], [114.194699, 22.279577], [114.194774, 22.279433], [114.194817, 22.279346], [114.194813, 22.279208], [114.19471, 22.279179], [114.194501, 22.279206], [114.194377, 22.279162], [114.194283, 22.279077], [114.1945, 22.278885], [114.194543, 22.278825], [114.194641, 22.278794], [114.194881, 22.278502], [114.194994, 22.278394], [114.195138, 22.278387], [114.195303, 22.278313], [114.195335, 22.278251], [114.195271, 22.278187], [114.19528, 22.278036], [114.195271, 22.27796], [114.195245, 22.277886], [114.195182, 22.277771], [114.195257, 22.27765], [114.195282, 22.2776], [114.195489, 22.277265], [114.195533, 22.277173], [114.195508, 22.277151], [114.195304, 22.277047], [114.194908, 22.276881], [114.194799, 22.276916], [114.194737, 22.276946], [114.194702, 22.276984], [114.194685, 22.277027], [114.194692, 22.277099], [114.194697, 22.277197], [114.194692, 22.277268], [114.194669, 22.277342], [114.194637, 22.277415], [114.19433, 22.27797], [114.194291, 22.278098], [114.194234, 22.278192], [114.194145, 22.278284], [114.193958, 22.278508], [114.193796, 22.278681], [114.193733, 22.278755]]]}];
+const MRI_URL="https://services8.arcgis.com/2rQ45ntRYmuX6ms0/arcgis/rest/services/read_time_mri_index/FeatureServer/0";
+const DASH_ITEM="https://www.arcgis.com/sharing/rest/content/items/9c57787a18e941c1821350c09a02661c/data?f=json";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt1=v=>new Intl.NumberFormat("en",{maximumFractionDigits:1}).format(v);
+const compact=v=>new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(v);
+const RISK=["#1E7D34","#43A047","#A6C64A","#E6C914","#F6A800","#E0702A","#C2474F","#8E3B8F"];
+const riskColor=v=>v==null||isNaN(v)?"":RISK[Math.min(8,Math.max(1,Math.round(v)))-1];
+
+/* ---- derive estate statistics from the lamp dataset (same fields as layer HKHS_3sites) ---- */
+const days=DATA.lamps[0].daily.map(d=>d.d), Y=days[days.length-1], Y1=days[days.length-2];
+const estates=ESTATES.map(e=>{
+  const ls=DATA.lamps.filter(l=>l.estate===e.estate_chi);
+  const sumOn=d=>ls.reduce((s,l)=>s+(l.daily.find(x=>x.d===d)||{v:0}).v,0);
+  const c7=days.reduce((s,d)=>s+sumOn(d),0), yc=sumOn(Y), yp=sumOn(Y1);
+  return {...e,Yesterday_Count:yc,Yesterday_Count_7Days:c7,Yesterday_Average_7Days:c7/7,
+          Percentage_Change_Daily:yp?((yc-yp)/yp*100):0,MRI:null,MRIP1:null,MRIP2:null,MRIP3:null};
+});
+const cumTotal=DATA.lamps.reduce((s,l)=>s+l.cum,0);
+document.getElementById("indCum").textContent=compact(cumTotal);
+document.getElementById("indCum").title=cumTotal.toLocaleString("en")+"（截至 "+DATA.lamps[0].cumDate+"）";
+document.getElementById("indLamps").textContent=DATA.lamps.length;
+document.getElementById("asof").textContent="數據至 "+Y+"（示範數據；昨天＝"+Y+"，近7天＝"+days[0]+" 至 "+Y+"）· 累積次數截至 "+DATA.lamps[0].cumDate+" · MRI 實時取自原數據源";
+
+/* ---- table ---- */
+let selectEstate=()=>{};
+function trend(n,p){if(n==null||p==null)return ['—','#9e9e9e'];return n>p?['▲','#d32f2f']:n<p?['▼','#2e7d32']:['—','#9e9e9e'];}
+function mriCell(v,prev){if(v==null)return '<td class="c">—</td>';
+  let h=`<span style="color:${riskColor(v)}">${esc(fmt1(v))}</span>`;
+  if(prev!==undefined){const [s,c]=trend(v,prev);h+=` <span style="color:${c};font-weight:700">${s}</span>`;}
+  return `<td class="c">${h}</td>`;}
+function drawTable(){
+  document.querySelector("#tbl tbody").innerHTML=estates.map((e,i)=>{
+    const ch=e.Percentage_Change_Daily, cc=ch>50?"#d32f2f":ch>0?"#f9a825":"#26a69a";
+    return `<tr data-i="${i}"><td>${esc(e.estate_chi)}</td><td class="r">${esc(e.Yesterday_Count)}</td>
+    <td class="r">${esc(e.Yesterday_Average_7Days.toFixed(2).replace(/\.?0+$/,""))}</td>
+    <td class="c" style="color:${cc}">${ch>0?"+":""}${esc(ch.toFixed(2).replace(/\.?0+$/,""))}%</td>
+    ${mriCell(e.MRI)}${mriCell(e.MRIP1,e.MRI)}${mriCell(e.MRIP2,e.MRIP1)}${mriCell(e.MRIP3,e.MRIP2)}</tr>`;}).join("");
+}
+drawTable();
+document.querySelector("#tbl tbody").addEventListener("click",ev=>{const tr=ev.target.closest("tr");if(!tr)return;
+  document.querySelectorAll("#tbl tbody tr").forEach(r=>r.classList.toggle("sel",r===tr));selectEstate(+tr.dataset.i,false);});
+
+/* ---- charts ---- */
+const valueLabels={id:"vl",afterDatasetsDraw(c){if(!c.options.plugins.vl)return;const ctx=c.ctx;ctx.save();ctx.font="11px sans-serif";ctx.fillStyle="#000";ctx.textAlign="center";
+  c.getDatasetMeta(0).data.forEach((b,i)=>ctx.fillText(fmt1(c.data.datasets[0].data[i]),b.x,b.y-4));ctx.restore();}};
+Chart.register(valueLabels);
+const e7=[...estates].sort((a,b)=>a.Yesterday_Count_7Days-b.Yesterday_Count_7Days);
+const ch7=new Chart(document.getElementById("ch7"),{type:"bar",
+  data:{labels:e7.map(e=>e.estate_chi),datasets:[{label:"以昨天起算近7天累計",data:e7.map(e=>e.Yesterday_Count_7Days),backgroundColor:"rgb(172,32,7)"}]},
+  options:{maintainAspectRatio:false,layout:{padding:{top:16}},plugins:{legend:{display:false},vl:true,
+    tooltip:{callbacks:{label:c=>"以昨天起算近7天累計: "+fmt1(c.raw)}}},
+    scales:{x:{title:{display:true,text:"屋邨位置",font:{weight:"bold"}},grid:{display:false}},y:{min:0,title:{display:true,text:"次數",font:{weight:"bold"}}}},
+    onClick:(ev,els)=>{if(els.length)selectEstate(estates.indexOf(e7[els[0].index]),true);}}});
+const lc=[...DATA.lamps].sort((a,b)=>a.cum-b.cum);
+new Chart(document.getElementById("chCum"),{type:"bar",
+  data:{labels:lc.map(l=>l.name),datasets:[{data:lc.map(l=>l.cum),backgroundColor:"rgb(20,158,206)"}]},
+  options:{maintainAspectRatio:false,plugins:{legend:{display:false},vl:false,
+    tooltip:{callbacks:{label:c=>"累積次數: "+c.raw.toLocaleString("en")+"（截至 "+lc[c.dataIndex].cumDate+"）"}}},
+    scales:{x:{grid:{display:false},ticks:{autoSkip:false,maxRotation:0,font:{size:10},callback:function(v){const t=this.getLabelForValue(v);return t.length>11?t.slice(0,10)+"…":t;}}},
+            y:{min:0,ticks:{callback:v=>compact(v)}}}}});
+
+/* ---- partner logo: reuse the HKHS logo embedded in the original dashboard (fallback text stays if unavailable) ---- */
+fetch(DASH_ITEM).then(r=>r.json()).then(d=>{const w=(d.desktopView.widgets||[]).find(x=>x.type==="richTextWidget");
+  const m=w&&w.text.match(/src="(data:image\/[a-z]+;base64,[^"]+)"/); if(m){const img=new Image();img.alt="Hong Kong Housing Society";img.src=m[1];
+  const box=document.getElementById("logos");box.innerHTML="";box.appendChild(img);}}).catch(()=>{});
+
+/* ---- map (ArcGIS Maps SDK) ---- */
+require(["esri/Map","esri/Basemap","esri/layers/VectorTileLayer","esri/views/MapView","esri/layers/FeatureLayer","esri/Graphic",
+  "esri/geometry/Polygon","esri/geometry/Point","esri/geometry/Extent","esri/widgets/Legend","esri/widgets/ScaleBar","esri/widgets/Expand",
+  "esri/widgets/LayerList","esri/widgets/Search","esri/widgets/Home","esri/rest/support/Query"],
+ (Map,Basemap,VTL,MapView,FeatureLayer,Graphic,Polygon,Point,Extent,Legend,ScaleBar,Expand,LayerList,Search,Home,Query)=>{
+  document.querySelector("#map .loading")?.remove();
+  const basemap=new Basemap({baseLayers:[new VTL({portalItem:{id:"291da5eab3a0412593b66d384379f89f"}})],
+    referenceLayers:[new VTL({portalItem:{id:"1768e8369a214dfab4e2167d5c5f2454"}})],title:"Light Gray Canvas"});
+  const outline=w=>({type:"simple-line",color:[153,153,153,0.25],width:w});
+  const mri=new FeatureLayer({url:MRI_URL,title:"蚊患風險指數 (MRI)",outFields:["*"],
+    renderer:{type:"unique-value",field:"MRI",uniqueValueInfos:[8,7,6,5,4,3,2,1].map(v=>({value:v,label:String(v),
+      symbol:{type:"simple-fill",color:RISK[v-1],outline:outline(0.472)}}))},
+    popupTemplate:{title:"read_time_mri_index: {name}",content:[{type:"fields",fieldInfos:[
+      {fieldName:"name",label:"name"},{fieldName:"name_tc",label:"name_tc"},{fieldName:"LSBG",label:"LSBG"},
+      {fieldName:"MRI",label:"蚊患風險指數(MRI)"},{fieldName:"MRIP1",label:"MRIP1"},{fieldName:"MRIP2",label:"MRIP2"},{fieldName:"MRIP3",label:"MRIP3"}]}]}});
+  const estGraphics=estates.map((e,i)=>new Graphic({geometry:new Polygon({rings:e.rings,spatialReference:{wkid:4326}}),
+    attributes:{OBJECTID:i+1,estate_chi:e.estate_chi,estate_eng:e.estate_eng,Percentage_Change_Daily:+e.Percentage_Change_Daily.toFixed(2),
+      Yesterday_Count:e.Yesterday_Count,Yesterday_Count_7Days:e.Yesterday_Count_7Days,Yesterday_Average_7Days:+e.Yesterday_Average_7Days.toFixed(2)}}));
+  const fill=c=>({type:"simple-fill",color:c,outline:{type:"simple-line",color:[173,170,170,1],width:1.26}});
+  const sites=new FeatureLayer({source:estGraphics,objectIdField:"OBJECTID",title:"房協屋村",opacity:0.75,geometryType:"polygon",spatialReference:{wkid:4326},
+    fields:[{name:"OBJECTID",type:"oid"},{name:"estate_chi",type:"string"},{name:"estate_eng",type:"string"},{name:"Percentage_Change_Daily",type:"double"},
+      {name:"Yesterday_Count",type:"integer"},{name:"Yesterday_Count_7Days",type:"integer"},{name:"Yesterday_Average_7Days",type:"double"}],
+    renderer:{type:"class-breaks",field:"Percentage_Change_Daily",classBreakInfos:[
+      {minValue:-600,maxValue:0,label:"< 0",symbol:fill([0,255,170,1])},
+      {minValue:0.000001,maxValue:50,label:"> 0 - 50",symbol:fill([255,200,0,1])},
+      {minValue:50.000001,maxValue:1e9,label:"> 50",symbol:fill([255,0,0,1])}]},
+    popupTemplate:{title:"{estate_chi}",content:[{type:"fields",fieldInfos:[{fieldName:"estate_chi",label:"屋邨名稱"},{fieldName:"estate_eng",label:"estate_eng"},
+      {fieldName:"Yesterday_Count",label:"昨天單日次數"},{fieldName:"Yesterday_Count_7Days",label:"以昨天起算近7天累計"},
+      {fieldName:"Yesterday_Average_7Days",label:"昨天起算7天平均值"},{fieldName:"Percentage_Change_Daily",label:"相對每天百分比變化 (%)"}]}]}});
+  const lampSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21"><circle cx="10.5" cy="10" r="10" fill="#fff" fill-opacity=".85"/><path fill="#f2b705" d="M12 16v2.24l-1.076.76h-.848l-1.055-1L10 17H9l.021-1H12zM11 1h-1v3h1V1zM2 9v1h3V9H2zm14 0v1h3V9h-3zM4.793 3.086l-.707.707 2.121 2.121.707-.707-2.121-2.121zm5.19 2.305c-2.064.228-3.739 1.903-3.957 3.958a4.449 4.449 0 0 0 1.162 3.516c.58.634.965 1.302 1.103 2.135H10v-2l-2-3h1l1.5 2.25L12 10h1l-2 3v2h1.709c.138-.833.523-1.501 1.103-2.135A4.443 4.443 0 0 0 15 9.836c0-2.64-2.3-4.746-5.016-4.445zm4.103-.184l.707.707 2.121-2.121-.707-.707-2.121 2.121z"/></svg>';
+  const lampGraphics=DATA.lamps.map((l,i)=>{const y=l.daily[l.daily.length-1];return new Graphic({geometry:new Point({longitude:l.lon,latitude:l.lat}),
+    attributes:{FID:i+1,Name:l.name,Installation_Location:l.estate,Device_Serial_Number:l.serial,Count_:y.v,
+      Count_Source:y.src==="measured"?"量度":"調整／估算",Cum_Count:l.cum,Status:l.status,Last_Updated:Date.parse(l.cumDate+"T23:59:00+08:00")}});});
+  const lamps=new FeatureLayer({source:lampGraphics,objectIdField:"FID",title:"滅蚊燈",geometryType:"point",spatialReference:{wkid:4326},
+    fields:[{name:"FID",type:"oid"},{name:"Name",type:"string"},{name:"Installation_Location",type:"string"},{name:"Device_Serial_Number",type:"string"},
+      {name:"Count_",type:"integer"},{name:"Count_Source",type:"string"},{name:"Cum_Count",type:"integer"},{name:"Status",type:"string"},{name:"Last_Updated",type:"date"}],
+    renderer:{type:"simple",symbol:{type:"picture-marker",url:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(lampSvg),width:15,height:15},
+      visualVariables:[{type:"size",valueExpression:"$view.scale",stops:[{value:282,size:40},{value:2257,size:32},{value:18056,size:16},{value:144448,size:8}]}]},
+    popupTemplate:{title:"Records: {Name}",content:[{type:"fields",fieldInfos:[{fieldName:"Installation_Location",label:"Installation_Location"},
+      {fieldName:"Device_Serial_Number",label:"Device_Serial_Number"},{fieldName:"Name",label:"Name"},{fieldName:"Count_",label:"Count（"+Y+"）"},
+      {fieldName:"Count_Source",label:"Count 來源"},{fieldName:"Cum_Count",label:"累積次數"},{fieldName:"Status",label:"Status"},
+      {fieldName:"Last_Updated",label:"Last_Updated",format:{dateFormat:"short-date-short-time"}}]}]}});
+  const map=new Map({basemap,layers:[mri,sites,lamps]});
+  const view=new MapView({container:"map",map,
+    extent:new Extent({xmin:12701401.527,ymin:2538577.276,xmax:12716574.277,ymax:2552832.782,spatialReference:{wkid:102100}}),
+    popup:{dockEnabled:false}});
+  view.ui.add(new ScaleBar({view,unit:"metric"}),"bottom-left");
+  view.ui.move("zoom","bottom-right");
+  view.ui.add(new Expand({view,content:new Search({view}),expandTooltip:"Search"}),"top-right");
+  view.ui.add(new Expand({view,content:new LayerList({view}),expandTooltip:"Layers"}),"top-right");
+  view.ui.add(new Home({view}),"top-right");
+  document.getElementById("legend").innerHTML="";
+  new Legend({view,container:document.getElementById("legend"),layerInfos:[{layer:lamps,title:"滅蚊燈"},{layer:sites,title:"房協屋村"},{layer:mri,title:"蚊患風險指數 (MRI)"}]});
+  basemap.load().catch(()=>{map.basemap="osm";});
+
+  /* selection → flash / pan / zoom / identify, as configured on the original table and chart */
+  let hl=null;
+  selectEstate=(i,identify)=>{const g=estGraphics[i];if(!g)return;
+    view.whenLayerView(sites).then(lv=>{hl&&hl.remove();hl=lv.highlight(g.attributes.OBJECTID);setTimeout(()=>{hl&&hl.remove();hl=null;},2500);});
+    view.goTo({target:g.geometry.extent.clone().expand(2.5)},{duration:800}).then(()=>{if(identify)view.openPopup({features:[g],location:g.geometry.centroid});}).catch(()=>{});};
+
+  /* live MRI for each estate from the original source, matched by LSBG = estate gml_id */
+  const q=new Query({where:"LSBG IN ("+estates.map(e=>"'"+e.gml_id+"'").join(",")+")",outFields:["LSBG","MRI","MRIP1","MRIP2","MRIP3"],returnGeometry:false});
+  const loadMri=()=>mri.queryFeatures(q).then(fs=>{fs.features.forEach(f=>{const e=estates.find(x=>x.gml_id===f.attributes.LSBG);
+      if(e)Object.assign(e,{MRI:f.attributes.MRI,MRIP1:f.attributes.MRIP1,MRIP2:f.attributes.MRIP2,MRIP3:f.attributes.MRIP3});});drawTable();}).catch(()=>{});
+  loadMri(); setInterval(()=>{loadMri();mri.refresh();},30*60*1000);
+});
+}
+</script>
+</body>
+</html>
